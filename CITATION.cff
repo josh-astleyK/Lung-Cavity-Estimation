@@ -25,7 +25,7 @@ authors:
 preferred-citation:
   type: article
   title: "A Dual-Channel Deep Learning Approach for Lung Cavity Estimation From Hyperpolarized Gas and Proton MRI"
-  journal: "Journal of magnetic resonance imaging : JMRI"
+  journal: "Journal of Magnetic Resonance Imaging"
   year: 2023
   doi: "10.1002/jmri.28519"
   authors:

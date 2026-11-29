@@ -1,13 +1,18 @@
 # Lung Cavity Estimation
 
-Lung cavity estimation from paired hyperpolarised 129Xe MRI and proton MRI with a dual-channel network. This repository contains the trained model and the configuration needed to run inference.
+Trained deep learning model that estimates the whole lung cavity from paired hyperpolarised 129Xe MRI and proton (1H) MRI.
 
-> **Legacy software.** The model uses [NiftyNet](https://github.com/NifTK/NiftyNet) with TensorFlow 1.15, both of
-> which are no longer maintained. Use Linux x86_64. Installation from `environment.yml` and CPU inference were
-> checked on Linux using synthetic images; GPU inference has not been re-tested. The standard TensorFlow 1.15
-> package does not run on Apple silicon.
+## Paper
 
-## Installation
+If you use this model, please cite:
+
+Astley JR, Biancardi AM, Marshall H, Hughes PJC, Collier GJ, Smith LJ, Eaden JA, Hughes R, Wild JM, Tahir BA. **A Dual-Channel Deep Learning Approach for Lung Cavity Estimation From Hyperpolarized Gas and Proton MRI**. *Journal of Magnetic Resonance Imaging*, 2023. [https://doi.org/10.1002/jmri.28519](https://doi.org/10.1002/jmri.28519)
+
+The model runs with NiftyNet and TensorFlow 1.15, which are no longer maintained. Use **Linux (x86_64)**. The instructions below were checked on Linux using a CPU.
+
+## 1. Install
+
+You need [conda](https://docs.conda.io) and [Git LFS](https://git-lfs.com) (the trained model is stored with Git LFS).
 
 ```bash
 git lfs install
@@ -17,30 +22,41 @@ conda env create -f environment.yml
 conda activate lung-cavity-estimation
 ```
 
-A CPU is used by default. For GPU inference install `tensorflow-gpu==1.15.*` with a matching CUDA toolkit and set
-`num_gpus` in `config_inference.ini`.
+## 2. Prepare your images
 
-## Usage
+Each participant needs one 129Xe scan and one corresponding proton scan, as 3D NIfTI files, named like this:
 
-Paired scans as NIfTI files: 129Xe MRI in `input/VENT/` and proton MRI in `input/H1/`. In `config_inference.ini`, set `filename_contains` in `[VENT]` and `[H1]` to the prefix or suffix that identifies each file, so that the two scans of one subject share a common name. With the supplied settings, name them `input/VENT/vent_<subject>.nii.gz` and `input/H1/<subject>_anat2.nii.gz`.
+```
+input/
+    VENT/   vent_<subject>.nii.gz      (129Xe MRI)
+    H1/     <subject>_anat2.nii.gz     (1H MRI)
+```
+
+The `<subject>` part must be the same for both files. To use other names, change `filename_contains` in the `[VENT]`
+and `[H1]` sections of `config_inference.ini`.
+
+## 3. Run inference
+
+From the repository folder:
 
 ```bash
 bash run_inference.sh
 ```
 
-Segmentations are written to `output/` as `window_seg_<subject>__niftynet_out.nii.gz` (1 = segmented region).
-NiftyNet also writes file lists and logs into `model/`; delete `model/*.csv` before running on a new set of files.
+Each result is saved as `output/window_seg_<subject>__niftynet_out.nii.gz` (1 = lung cavity, 0 = background).
+
+Before running on a different set of images, delete the file lists left by the previous run:
+
+```bash
+rm -f model/*.csv
+```
 
 ## Troubleshooting
 
-For anisotropic or unusually formatted images, try changing `border` (for example `(8, 8, 8)`),
-`spatial_window_size`, `axcodes` or `volume_padding_size` in `config_inference.ini`.
+If a result looks poor, for example with very anisotropic or unusually formatted images, try changing these
+settings in the configuration file: `border` (for example `(8, 8, 8)`), `spatial_window_size`, `axcodes` or
+`volume_padding_size`. Each image must be at least as large as the inference window after resampling to 1 mm.
 
 ## Intended use
 
-Research use only. Not a medical device and not for clinical decision-making. The model was trained at the
-University of Sheffield; check the paper for the data it was developed on.
-
-## Paper
-
-Astley JR, Biancardi AM, Marshall H, Hughes PJC, Collier GJ, Smith LJ, Eaden JA, Hughes R, Wild JM, Tahir BA. **A Dual-Channel Deep Learning Approach for Lung Cavity Estimation From Hyperpolarized Gas and Proton MRI**. *Journal of magnetic resonance imaging : JMRI*, 2023. https://doi.org/10.1002/jmri.28519
+Research use only. This is not a medical device and must not be used for clinical decision-making.
