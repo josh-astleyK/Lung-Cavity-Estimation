@@ -8,7 +8,7 @@ If you use this model, please cite:
 
 Astley JR, Biancardi AM, Marshall H, Hughes PJC, Collier GJ, Smith LJ, Eaden JA, Hughes R, Wild JM, Tahir BA. **A Dual-Channel Deep Learning Approach for Lung Cavity Estimation From Hyperpolarized Gas and Proton MRI**. *Journal of Magnetic Resonance Imaging*, 2023. [https://doi.org/10.1002/jmri.28519](https://doi.org/10.1002/jmri.28519)
 
-The model runs with NiftyNet and TensorFlow 1.15, which are no longer maintained. Use **Linux (x86_64)**. The instructions below were checked on Linux using a CPU.
+The model runs with NiftyNet and TensorFlow 1.15, which are no longer maintained. Use **Linux (x86_64)**.
 
 ## 1. Install
 
